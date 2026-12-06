@@ -1,0 +1,28 @@
+name: Release DLL
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: SHA-256
+        shell: pwsh
+        run: |
+          $hash = (Get-FileHash "dll/zoxy.dll" -Algorithm SHA256).Hash.ToLower()
+          "$hash  zoxy.dll" | Out-File -Encoding ascii zoxy.dll.sha256
+
+      - name: Publish
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dll/zoxy.dll
+            zoxy.dll.sha256
